@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Sınıf Türkçe Yaz Tatili İnteraktif Testi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: #ff6b6b;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header h2 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .lives-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .life {
+            width: 40px;
+            height: 40px;
+            background: #ff9e7d;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .life.active {
+            background: #ff4757;
+            transform: scale(1.1);
+        }
+        
+        .chalkboard {
+            background: #1a5d1a;
+            border: 15px solid #8b4513;
+            border-radius: 10px;
+            margin: 25px;
+            padding: 30px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.7), 0 10px 20px rgba(0,0,0,0.3);
+            color: #f8f9fa;
+            position: relative;
+            min-height: 300px;
+        }
+        
+        .chalkboard::before {
+            content: "";
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+            border: 1px dashed rgba(255,255,255,0.2);
+            pointer-events: none;
+            border-radius: 5px;
+        }
+        
+        .question-number {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffd166;
+            margin-bottom: 15px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        
+        .question-text {
+            font-size: 20px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 500;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        
+        .underlined {
+            text-decoration: underline;
+            text-decoration-color: #ffd166;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 3px;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        @media (max-width: 600px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .option::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 10px;
+            height: 100%;
+        }
+        
+        .option:nth-child(1)::before { background: #ff6b6b; }
+        .option:nth-child(2)::before { background: #4ecdc4; }
+        .option:nth-child(3)::before { background: #ffd166; }
+        .option:nth-child(4)::before { background: #6a0572; }
+        
+        .option-letter {
+            font-weight: 700;
+            margin-right: 15px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .option-text {
+            flex: 1;
+        }
+        
+        .feedback {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .correct {
+            background: #4ecdc4;
+            color: white;
+        }
+        
+        .incorrect {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .result-screen {
+            padding: 30px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #2a2a2a;
+        }
+        
+        .score {
+            font-size: 24px;
+            color: #6a0572;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .star {
+            font-size: 50px;
+            color: #ccc;
+            transition: all 0.5s ease;
+        }
+        
+        .star.filled {
+            color: #ffd166;
+            text-shadow: 0 0 10px rgba(255, 209, 102, 0.7);
+        }
+        
+        .btn {
+            background: #6a0572;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            background: #4ecdc4;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        .progress-container {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 25px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #4ecdc4;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6a0572;
+            font-weight: 600;
+            font-size: 16px;
+            background: rgba(255,255,255,0.9);
+            border-top: 2px solid #f1f1f1;
+        }
+        
+        .chalk-effect {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            color: rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>4. Sınıf Türkçe Yaz Tatili Genel Deneme</h1>
+            <h2>İnteraktif Sınav</h2>
+            <div class="lives-container">
+                <div class="life active">❤</div>
+                <div class="life active">❤</div>
+                <div class="life active">❤</div>
+                <div class="life active">❤</div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+        
+        <div class="chalkboard">
+            <div class="chalk-effect"><i class="fas fa-chalkboard"></i></div>
+            <div class="question-number">SORU 1/12</div>
+            <div class="question-text">"silgi, defter, kalem, çanta" kelimeleri sözlük sırasına göre dizildiğinde hangisi üçüncü sırada yer alır?</div>
+            <div class="options-container">
+                <div class="option" data-value="a">
+                    <div class="option-letter">A</div>
+                    <div class="option-text">çanta</div>
+                </div>
+                <div class="option" data-value="b">
+                    <div class="option-letter">B</div>
+                    <div class="option-text">kalem</div>
+                </div>
+                <div class="option" data-value="c">
+                    <div class="option-letter">C</div>
+                    <div class="option-text">defter</div>
+                </div>
+                <div class="option" data-value="d">
+                    <div class="option-letter">D</div>
+                    <div class="option-text">silgi</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="feedback"></div>
+        
+        <div class="result-screen">
+            <div class="result-title">SINAV TAMAMLANDI!</div>
+            <div class="score">Puanınız: <span class="score-value">0</span>/12</div>
+            <div class="stars">
+                <div class="star">★</div>
+                <div class="star">★</div>
+                <div class="star">★</div>
+            </div>
+            <button class="btn">Tekrar Çöz</button>
+        </div>
+        
+        <div class="footer">
+            Her yanlış cevap bir canınızı alır. 4 canınız var. Dikkatli olun!
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sorular ve cevaplar
+            const questions = [
+                {
+                    question: '"silgi, defter, kalem, çanta" kelimeleri sözlük sırasına göre dizildiğinde hangisi üçüncü sırada yer alır?',
+                    options: ['çanta', 'kalem', 'defter', 'silgi'],
+                    answer: 'b'
+                },
+                {
+                    question: '"Bu sorunun <span class="underlined">yanıtını</span> bir türlü bulamadım." cümlesindeki altı çizili kelimenin eş anlamlısı hangisidir?',
+                    options: ['Soru', 'Öykü', 'Cevap', 'Düşünce'],
+                    answer: 'c'
+                },
+                {
+                    question: '"Pahalı" kelimesinin zıt anlamlısı aşağıdakilerden hangisidir?',
+                    options: ['Ucuz', 'Yeni', 'Güzel', 'Eski'],
+                    answer: 'a'
+                },
+                {
+                    question: 'Aşağıdaki cümlelerin hangisinde eş sesli (sesteş) bir kelime kullanılmamıştır?',
+                    options: [
+                        'Yüz lıramı kaybettim.',
+                        'Çay kenarında oturduk.',
+                        'Dolu yağışı başladı.',
+                        'Okuldan sonra eve geldim.'
+                    ],
+                    answer: 'd'
+                },
+                {
+                    question: 'Aşağıdaki kelimelerden hangisi yapısı bakımından türemiş bir sözcüktür?',
+                    options: ['Ev', 'Hanımeli', 'Tuzluk', 'Ağaç'],
+                    answer: 'c'
+                },
+                {
+                    question: 'Aşağıdaki cümlelerden hangisi devrik bir cümledir?',
+                    options: [
+                        'Ali topu bahçeye attı.',
+                        'Koşarak geldi yanıma.',
+                        'Annem lezzetli yemekler yapar.',
+                        'Yarın sinemaya gideceğiz.'
+                    ],
+                    answer: 'b'
+                },
+                {
+                    question: 'Aşağıdaki cümlelerden hangisi anlamca olumsuz bir cümledir?',
+                    options: [
+                        'Odam çok düzenlidir.',
+                        'Kardeşim ders çalışıyor.',
+                        'Bu film çok güzeldi.',
+                        'Çantamda aradığım kitap yok.'
+                    ],
+                    answer: 'd'
+                },
+                {
+                    question: '"Kedim <span class="underlined">Pamuk</span>, yumakla oynamayı çok sever." cümlesinde hangi kelime özel isimdir?',
+                    options: ['Pamuk', 'Kedim', 'Yumakla', 'Sever'],
+                    answer: 'a'
+                },
+                {
+                    question: '"Pazardan <span class="underlined">kırmızı</span> elma aldım." cümlesindeki "kırmızı" kelimesi hangi türde bir sözcüktür?',
+                    options: ['İsim', 'Sıfat', 'Fiil', 'Zamir'],
+                    answer: 'b'
+                },
+                {
+                    question: 'Aşağıdaki kelimelerden hangisi iş, oluş, hareket bildiren bir kelimedir (fiil)?',
+                    options: ['Gülmek', 'Kitap', 'Ses', 'Yavaşça'],
+                    answer: 'a'
+                },
+                {
+                    question: '"Marketten süt, ekmek ve peynir aldım( )" Cümlesinin sonuna hangi noktalama işareti gelmelidir?',
+                    options: [
+                        '? (Soru işareti)',
+                        '! (Ünlem işareti)',
+                        '. (Nokta)',
+                        ', (Virgül)'
+                    ],
+                    answer: 'c'
+                },
+                {
+                    question: 'Aşağıdaki cümlelerin hangisinde "ki"nin yazımı yanlıştır?',
+                    options: [
+                        'Sendeki kalemi alabilir miyim?',
+                        'Baktım ki kimse kalmamış.',
+                        'Benim arabam eski, onunkisi yeni.',
+                        'Bilmemki ne söylesem.'
+                    ],
+                    answer: 'd'
+                }
+            ];
+            
+            // Değişkenler
+            let currentQuestion = 0;
+            let score = 0;
+            let lives = 4;
+            let userAnswers = [];
+            
+            // DOM Elementleri
+            const questionNumberEl = document.querySelector('.question-number');
+            const questionTextEl = document.querySelector('.question-text');
+            const optionsContainer = document.querySelector('.options-container');
+            const feedbackEl = document.querySelector('.feedback');
+            const resultScreen = document.querySelector('.result-screen');
+            const scoreValueEl = document.querySelector('.score-value');
+            const starsEl = document.querySelectorAll('.star');
+            const restartBtn = document.querySelector('.btn');
+            const livesEl = document.querySelectorAll('.life');
+            const progressBar = document.querySelector('.progress-bar');
+            
+            // Testi başlat
+            function startTest() {
+                currentQuestion = 0;
+                score = 0;
+                lives = 4;
+                userAnswers = [];
+                updateLives();
+                showQuestion();
+                resultScreen.style.display = 'none';
+                feedbackEl.style.display = 'none';
+                updateProgressBar();
+            }
+            
+            // Soruyu göster
+            function showQuestion() {
+                const question = questions[currentQuestion];
+                questionNumberEl.textContent = `SORU ${currentQuestion + 1}/12`;
+                questionTextEl.innerHTML = question.question;
+                
+                optionsContainer.innerHTML = '';
+                
+                question.options.forEach((option, index) => {
+                    const optionEl = document.createElement('div');
+                    optionEl.className = 'option';
+                    optionEl.dataset.value = String.fromCharCode(97 + index); // a, b, c, d
+                    
+                    optionEl.innerHTML = `
+                        <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                        <div class="option-text">${option}</div>
+                    `;
+                    
+                    optionEl.addEventListener('click', selectOption);
+                    optionsContainer.appendChild(optionEl);
+                });
+            }
+            
+            // Seçenek seçme
+            function selectOption(e) {
+                const selectedOption = e.currentTarget;
+                const selectedValue = selectedOption.dataset.value;
+                const correctAnswer = questions[currentQuestion].answer;
+                
+                // Tüm seçenekleri devre dışı bırak
+                document.querySelectorAll('.option').forEach(option => {
+                    option.style.pointerEvents = 'none';
+                });
+                
+                // Doğru cevabı yeşil yap
+                document.querySelector(`.option[data-value="${correctAnswer}"]`).style.background = 'rgba(78, 205, 196, 0.3)';
+                
+                if (selectedValue === correctAnswer) {
+                    // Doğru cevap
+                    selectedOption.style.background = 'rgba(78, 205, 196, 0.5)';
+                    feedbackEl.innerHTML = '<i class="fas fa-check-circle"></i> Doğru Cevap! Tebrikler!';
+                    feedbackEl.className = 'feedback correct';
+                    feedbackEl.style.display = 'block';
+                    score++;
+                } else {
+                    // Yanlış cevap
+                    selectedOption.style.background = 'rgba(255, 107, 107, 0.5)';
+                    feedbackEl.innerHTML = `<i class="fas fa-times-circle"></i> Yanlış Cevap! Doğrusu: ${String.fromCharCode(correctAnswer.charCodeAt(0) - 32)}`;
+                    feedbackEl.className = 'feedback incorrect';
+                    feedbackEl.style.display = 'block';
+                    lives--;
+                    updateLives();
+                    
+                    if (lives <= 0) {
+                        setTimeout(endGame, 1500);
+                        return;
+                    }
+                }
+                
+                userAnswers.push(selectedValue);
+                
+                // Sonraki soruya geç
+                setTimeout(() => {
+                    currentQuestion++;
+                    
+                    if (currentQuestion < questions.length) {
+                        showQuestion();
+                        feedbackEl.style.display = 'none';
+                        updateProgressBar();
+                    } else {
+                        endGame();
+                    }
+                }, 1500);
+            }
+            
+            // Canları güncelle
+            function updateLives() {
+                livesEl.forEach((life, index) => {
+                    if (index < lives) {
+                        life.classList.add('active');
+                    } else {
+                        life.classList.remove('active');
+                    }
+                });
+            }
+            
+            // İlerleme çubuğunu güncelle
+            function updateProgressBar() {
+                const progress = ((currentQuestion) / questions.length) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+            
+            // Oyunu bitir
+            function endGame() {
+                resultScreen.style.display = 'block';
+                scoreValueEl.textContent = score;
+                
+                // Yıldızları güncelle
+                starsEl.forEach((star, index) => {
+                    star.classList.remove('filled');
+                });
+                
+                if (score >= 10) {
+                    // 3 yıldız (10-12 doğru)
+                    starsEl[0].classList.add('filled');
+                    starsEl[1].classList.add('filled');
+                    starsEl[2].classList.add('filled');
+                } else if (score >= 7) {
+                    // 2 yıldız (7-9 doğru)
+                    starsEl[0].classList.add('filled');
+                    starsEl[1].classList.add('filled');
+                } else if (score >= 4) {
+                    // 1 yıldız (4-6 doğru)
+                    starsEl[0].classList.add('filled');
+                }
+            }
+            
+            // Yeniden başlat butonu
+            restartBtn.addEventListener('click', startTest);
+            
+            // Testi başlat
+            startTest();
+        });
+    </script>
+</body>
+</html>
